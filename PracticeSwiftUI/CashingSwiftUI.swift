@@ -5,6 +5,7 @@
 //  Created by Surya Rayala on 3/18/26.
 //
 
+/*
 import SwiftUI
 
 public class ImageManagerSwift {
@@ -34,6 +35,77 @@ public class ImageManagerSwift {
         return image
     }
 }
+ 
+Problem with Dictionary ([​String: ​UIImage])
+private var imageCache: [String: UIImage] = [:]
+
+Issues:
+1. No Memory Management - The dictionary never removes items, even if you're running out of memory
+2. Memory Pressure - If you cache 100 large images, your app could use 100+ MB and potentially crash
+3. Manual Cleanup - You'd have to manually decide when to remove old images
+4. Not Thread-Safe - If multiple threads access it simultaneously, you could get crashes
+
+
+Benefits of NSCache:
+private let imageCache = NSCache<NSString, UIImage>()
+
+Advantages:
+1. Automatic Memory Management - Removes items automatically when memory is low
+2. Thread-Safe - Can be accessed from multiple threads safely
+3. Cost & Count Limits - You can set limits on how many items or how much memory to use
+4. System Integration - Responds to memory warnings from iOS
+
+*/
+
+import SwiftUI
+
+public class ImageManagerSwift {
+    // ✅ Use NSCache instead of Dictionary
+    private let imageCache = NSCache<NSString, UIImage>()
+    
+    public init() {
+        // Optional: Configure cache limits
+        imageCache.countLimit = 100  // Max 100 images
+        imageCache.totalCostLimit = 50 * 1024 * 1024  // Max 50 MB
+    }
+    
+    // Modern async/await version
+    public func fetchImage(for url: URL) async throws -> UIImage {
+        let urlString = url.absoluteString as NSString  // NSCache needs NSString as key
+        
+        // Check cache first
+        if let cachedImage = imageCache.object(forKey: urlString) {
+            print("📦 Cache hit for: \(urlString)")
+            return cachedImage
+        }
+        
+        print("🌐 Downloading image from: \(urlString)")
+        
+        // Download the image
+        let (data, _) = try await URLSession.shared.data(from: url)
+        
+        // Decode the image
+        guard let image = UIImage(data: data) else {
+            throw NSError(domain: "ImageManager", code: -2,
+                          userInfo: [NSLocalizedDescriptionKey: "Could not decode image"])
+        }
+        
+        // Cache it with a cost (size of the image in bytes)
+        let cost = data.count
+        imageCache.setObject(image, forKey: urlString, cost: cost)
+        
+        print("💾 Cached image: \(urlString) (\(cost / 1024) KB)")
+        
+        return image
+    }
+    
+    // Optional: Method to clear cache
+    public func clearCache() {
+        imageCache.removeAllObjects()
+        print("🗑️ Cache cleared")
+    }
+}
+
 
 // SwiftUI View to use it
 struct ImageTestSwiftView: View {
