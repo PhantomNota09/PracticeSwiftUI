@@ -77,6 +77,32 @@ public class ImageManager {
     ///   - url: The URL of the image.
     ///   - completionHandler: The result of the fetch.
     
+    // Define our custom error types (UPDATED from NSError approach)
+    // Previously used NSError like this:
+    //   let noDataError = NSError(domain: "ImageManager", code: -1, 
+    //                            userInfo: [NSLocalizedDescriptionKey: "No data returned from the server."])
+    // NSError is Objective-C style error handling that requires:
+    //   - domain: A string identifying the error category (e.g., "ImageManager")
+    //   - code: An integer error code (e.g., -1, -2)
+    //   - userInfo: A dictionary with additional info like localized descriptions
+    // Swift enums are cleaner, type-safe, and more idiomatic!
+    enum ImageError: Error {
+        case noData
+        case invalidImageData
+        case networkError(Error)
+        
+        var localizedDescription: String {
+            switch self {
+            case .noData:
+                return "No data returned from the server."
+            case .invalidImageData:
+                return "Data returned from the server was not a valid image."
+            case .networkError(let error):
+                return error.localizedDescription
+            }
+        }
+    }
+    
     // STEP 1: Create a cache to store images we've downloaded
     // Key = URL (as a string), Value = the UIImage
     private var imageCache: [String: UIImage] = [:]
@@ -107,22 +133,24 @@ public class ImageManager {
             
             // STEP 4: Check if there was an error downloading
             if let error = error {
-                completionHandler(.failure(error))
+                completionHandler(.failure(ImageError.networkError(error)))
                 return
             }
             
             // STEP 5: Check if we got data back
             guard let data = data else {
                 // no data and no error? Something weird happened
-                let noDataError = NSError(domain: "ImageManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "No data returned from the server."])
-                completionHandler(.failure(noDataError))
+                // OLD NSError way: NSError(domain: "ImageManager", code: -1, 
+                //                         userInfo: [NSLocalizedDescriptionKey: "No data returned from the server."])
+                completionHandler(.failure(ImageError.noData))
                 return
             }
             
             // STEP 6: Try to turn the data into a UIImage
             guard let fetchedImage = UIImage(data: data) else {
-                let noImageError = NSError(domain: "ImageManager", code: -2, userInfo: [NSLocalizedDescriptionKey: "Data returned from the server was not an image."])
-                completionHandler(.failure(noImageError))
+                // OLD NSError way: NSError(domain: "ImageManager", code: -2,
+                //                         userInfo: [NSLocalizedDescriptionKey: "Data returned from the server was not an image."])
+                completionHandler(.failure(ImageError.invalidImageData))
                 return
             }
             
