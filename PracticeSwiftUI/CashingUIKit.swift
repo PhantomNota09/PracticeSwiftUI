@@ -52,11 +52,11 @@ struct ImageTestView: View {
                 switch result {
                 case .success(let fetchedImage):
                     self.image = fetchedImage
-                    print("✅ Image loaded successfully!")
+                    print("Image loaded successfully!")
                     
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
-                    print("❌ Error: \(error.localizedDescription)")
+                    print("Error: \(error.localizedDescription)")
                 }
             }
         }

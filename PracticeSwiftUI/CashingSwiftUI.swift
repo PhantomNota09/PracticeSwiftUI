@@ -60,7 +60,7 @@ Advantages:
 import SwiftUI
 
 public class ImageManagerSwift {
-    // ✅ Use NSCache instead of Dictionary
+    //  Use NSCache instead of Dictionary
     private let imageCache = NSCache<NSString, UIImage>()
     
     public init() {
@@ -75,11 +75,11 @@ public class ImageManagerSwift {
         
         // Check cache first
         if let cachedImage = imageCache.object(forKey: urlString) {
-            print("📦 Cache hit for: \(urlString)")
+            print("Cache hit for: \(urlString)")
             return cachedImage
         }
         
-        print("🌐 Downloading image from: \(urlString)")
+        print("Downloading image from: \(urlString)")
         
         // Download the image
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -94,7 +94,7 @@ public class ImageManagerSwift {
         let cost = data.count
         imageCache.setObject(image, forKey: urlString, cost: cost)
         
-        print("💾 Cached image: \(urlString) (\(cost / 1024) KB)")
+        print("Cached image: \(urlString) (\(cost / 1024) KB)")
         
         return image
     }
@@ -143,10 +143,10 @@ struct ImageTestSwiftView: View {
         
         do {
             image = try await imageManager.fetchImage(for: url)
-            print("✅ Image loaded!")
+            print("Image loaded!")
         } catch {
             errorMessage = error.localizedDescription
-            print("❌ Error: \(error)")
+            print("Error: \(error)")
         }
     }
 }
