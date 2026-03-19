@@ -12,13 +12,16 @@ struct ContentView: View {
     @State private var username = "John Doe"
 
     var body: some View {
-        NavigationStack {
-            VStack {
+        NavigationStack{
+            VStack{
+                Text("Login")
+                    .font(.largeTitle)
+                
                 CustomButton(text: "Login", value: username, action: handleLogin)
-                .background(Color.blue)
+                    
             }
-            .padding()
-            .navigationDestination(isPresented: $isNavigating) {
+            .navigationDestination(isPresented: $isNavigating)
+            {
                 NextPageView(username: username)
             }
         }
@@ -67,6 +70,8 @@ struct CustomButton<T> : View {
         }
     }
 }
+
+// add capitalization..
 
 #Preview {
     ContentView()
